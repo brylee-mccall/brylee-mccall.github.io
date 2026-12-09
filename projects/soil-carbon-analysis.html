@@ -2,137 +2,230 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Soil Carbon Analysis | Brylee McCall</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Soil Carbon Analysis | Brylee McCall</title>
 
-    <style>
-        body {
-            margin: 0;
-            padding: 60px 8%;
-            background: #0b0f12;
-            color: #edf1f5;
-            font-family: Arial, sans-serif;
-            line-height: 1.7;
-        }
+  <style>
+    * {
+      box-sizing: border-box;
+    }
 
-        a {
-            color: #91d8c8;
-            text-decoration: none;
-        }
+    body {
+      margin: 0;
+      background: #0b0f12;
+      color: #edf1f5;
+      font-family: Arial, sans-serif;
+      line-height: 1.7;
+    }
 
-        .back {
-            display: inline-block;
-            margin-bottom: 60px;
-            font-size: 16px;
-        }
+    .wrap {
+      max-width: 1050px;
+      margin: auto;
+      padding: 55px 35px;
+    }
 
-        .category {
-            color: #91d8c8;
-            letter-spacing: 3px;
-            font-size: 14px;
-            font-weight: bold;
-        }
+    a {
+      color: #8ed8c9;
+      text-decoration: none;
+    }
 
-        h1 {
-            font-size: 48px;
-            margin: 20px 0;
-        }
+    .back {
+      display: inline-block;
+      margin-bottom: 65px;
+      font-size: 16px;
+    }
 
-        h2 {
-            margin-top: 50px;
-            font-size: 25px;
-        }
+    .kicker {
+      color: #8ed8c9;
+      font-family: monospace;
+      font-size: 16px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
 
-        p {
-            color: #a8b4c2;
-            font-size: 18px;
-            max-width: 850px;
-        }
+    h1 {
+      font-size: 52px;
+      line-height: 1.1;
+      margin: 20px 0;
+    }
 
-        .project-box {
-            margin-top: 35px;
-            padding: 30px;
-            border: 1px solid #2b3948;
-            border-radius: 16px;
-            background: #111820;
-        }
+    h2 {
+      font-size: 27px;
+      margin-top: 45px;
+    }
 
-        .tags {
-            margin-top: 25px;
-        }
+    p {
+      color: #aab6c3;
+      font-size: 18px;
+    }
 
-        .tag {
-            display: inline-block;
-            border: 1px solid #344454;
-            border-radius: 7px;
-            padding: 6px 12px;
-            margin: 5px 5px 5px 0;
-            color: #b5c2ce;
-        }
-    </style>
+    .intro {
+      font-size: 22px;
+      max-width: 850px;
+    }
+
+    .section {
+      border-top: 1px solid #293744;
+      margin-top: 50px;
+      padding-top: 25px;
+    }
+
+    .details {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-top: 25px;
+    }
+
+    .detail {
+      background: #111821;
+      border: 1px solid #293744;
+      border-radius: 14px;
+      padding: 24px;
+    }
+
+    .detail h3 {
+      margin-top: 0;
+      font-size: 19px;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 25px;
+    }
+
+    .tag {
+      border: 1px solid #293744;
+      border-radius: 8px;
+      padding: 7px 13px;
+      color: #aab6c3;
+      font-family: monospace;
+    }
+
+    .note {
+      background: #111821;
+      border-left: 3px solid #8ed8c9;
+      padding: 20px 25px;
+      margin-top: 35px;
+    }
+
+    @media (max-width: 650px) {
+      h1 {
+        font-size: 38px;
+      }
+
+      .details {
+        grid-template-columns: 1fr;
+      }
+
+      .wrap {
+        padding: 35px 22px;
+      }
+    }
+  </style>
 </head>
 
 <body>
+  <main class="wrap">
 
-    <a class="back" href="../index.html">← Back to Portfolio</a>
+    <a class="back" href="../index.html">← Back to Projects</a>
 
-    <div class="category">01 / ENVIRONMENTAL DATA</div>
+    <div class="kicker">01 / Environmental Data</div>
 
     <h1>Soil Carbon Analysis</h1>
 
-    <p>
-        During my internship with CinSoil, I worked with satellite-derived
-        agricultural data to explore how soil carbon measurement methods
-        can be evaluated and compared.
+    <p class="intro">
+      Exploring how statistical analysis and satellite-derived data
+      can help measure and understand soil carbon in agricultural systems.
     </p>
 
-    <div class="project-box">
-        <h2>Project Overview</h2>
-
-        <p>
-            My work focused on examining soil carbon monitoring,
-            reporting, and verification (MRV) methodologies and
-            understanding how different approaches estimate changes
-            in soil organic carbon.
-        </p>
-
-        <h2>What I Worked On</h2>
-
-        <p>
-            I analyzed satellite-derived carbon data from agricultural
-            fields across the European Union, comparing methodologies
-            to evaluate their accuracy, reliability, and practical
-            applications.
-        </p>
-
-        <p>
-            I also reviewed technical methodology documentation to
-            better understand how soil carbon measurements are
-            developed, validated, and reported.
-        </p>
-
-        <h2>Skills and Experience</h2>
-
-        <p>
-            This experience strengthened my ability to work with
-            real-world environmental data, evaluate analytical
-            methodologies, interpret technical documentation,
-            and communicate findings.
-        </p>
-
-        <div class="tags">
-            <span class="tag">Data Analysis</span>
-            <span class="tag">Remote Sensing</span>
-            <span class="tag">Environmental Statistics</span>
-            <span class="tag">Research</span>
-        </div>
+    <div class="tags">
+      <span class="tag">Applied Statistics</span>
+      <span class="tag">Environmental Data</span>
+      <span class="tag">Research</span>
+      <span class="tag">Remote Sensing</span>
     </div>
 
-    <p style="margin-top: 40px; font-size: 14px;">
-        Due to confidentiality requirements, proprietary data,
-        internal results, and company materials are not displayed.
-    </p>
+    <div class="section">
+      <h2>Project Overview</h2>
 
+      <p>
+        During my internship with CinSoil, I worked with satellite-derived
+        carbon data from agricultural fields across the European Union.
+        My work focused on comparing different measurement methodologies
+        and exploring how statistical analysis can be used to evaluate
+        the accuracy and reliability of soil carbon estimates.
+      </p>
+    </div>
+
+    <div class="section">
+      <h2>What I Worked On</h2>
+
+      <div class="details">
+        <div class="detail">
+          <h3>Data Analysis</h3>
+          <p>
+            Examined satellite-derived carbon data from agricultural
+            fields and explored patterns across the available data.
+          </p>
+        </div>
+
+        <div class="detail">
+          <h3>Methodology Comparison</h3>
+          <p>
+            Compared soil carbon measurement approaches to understand
+            differences in their methods and reported estimates.
+          </p>
+        </div>
+
+        <div class="detail">
+          <h3>Statistical Evaluation</h3>
+          <p>
+            Applied statistical reasoning to consider the accuracy,
+            reliability, and uncertainty of different approaches.
+          </p>
+        </div>
+
+        <div class="detail">
+          <h3>Research & Communication</h3>
+          <p>
+            Reviewed technical methodologies and communicated findings
+            to support a better understanding of the data.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>Skills & Experience</h2>
+
+      <p>
+        This experience strengthened my ability to work with real-world
+        datasets, evaluate analytical methods, interpret technical
+        information, and communicate statistical findings.
+      </p>
+
+      <div class="tags">
+        <span class="tag">Statistical Analysis</span>
+        <span class="tag">Data Interpretation</span>
+        <span class="tag">Research</span>
+        <span class="tag">Environmental Analytics</span>
+      </div>
+    </div>
+
+    <div class="note">
+      <p>
+        Due to company confidentiality requirements, proprietary data,
+        internal results, and project materials are not displayed.
+        This page provides an overview of my role and the analytical
+        work I contributed to.
+      </p>
+    </div>
+
+  </main>
 </body>
 </html>
+
