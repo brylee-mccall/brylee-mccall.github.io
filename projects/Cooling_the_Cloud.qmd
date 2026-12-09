@@ -1,0 +1,282 @@
+---
+title: "Cooling the Cloud"
+subtitle: "Brylee McCall"
+format:
+  revealjs:
+    theme: default
+    print: pdf-separate-fragments
+    chalkboard: true
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+## Improving Data Center Efficiency Through Liquid Cooling
+
+<br>
+
+### Financial Opportunity
+
+$7.02 Million in Annual Savings
+
+**Estimated savings per server hall from reduced PUE overhead through direct-to-chip liquid cooling**
+
+<br>
+
+**The evidence:** 150 observations and a regression model explains 87.22% of variation in PUE overhead
+
+**The finding:** Direct-to-chip liquid cooling reduces PUE overhead.
+
+**The recommendation:** Proceed with a regional validation study using N = 75 test windows, based on the power simulation. This is the smallest tested sample size that achieves at least 95% statistical power. 
+ 
+```{r}
+#| include: false
+library(tidyverse)
+pue_data <- vroom::vroom("pue_thermal_experiment.csv")
+
+#Look at some observations
+glimpse(pue_data)
+
+#Check the structure of the dataset
+summary(pue_data)
+
+#Check for missing values
+colSums(is.na(pue_data))
+
+#Create base multiple linear regression model 
+base_model <- lm(
+  pue_overhead ~ dev_ambient_temp +
+    data_volume_tb +
+    flow_rate +
+    liquid_active,
+  data = pue_data
+)
+
+#Annual costs per 1 L/min increase
+flow_costs <- coef(base_model)["flow_rate"] / 0.01 * 876000
+
+liquid_savings <- -coef(base_model)["liquid_active"] / 0.01 * 876000
+
+```
+
+## How Well Does the Model Explain Efficiency?
+
+We fitted a multiple linear regression model to evaluate the effects of ambient temperature, data volume, cooling flow rate, and cooling architecture on PUE overhead. 
+
+| Model Metric | Result |
+|:-------------|-------:|
+| Observations | 150 |
+| R-squared | 87.22% |
+| Adjusted R-squared | 86.87% |
+| Residual Standard Error | 0.02282 |
+
+The model explains **87% of the variation** in PUE overhead.
+
+## Regression Coefficients
+```{r}
+broom::tidy(base_model)
+```
+
+### Interpreting the Intercept 
+The estimated intercept was **0.2396**, or 23.96% PUE overhead.
+
+This represents the predicted PUE overhead under traditional air cooling when all numeric predictors equal zero.
+
+Because zero flow rate is outside the experimental range, the intercept is primarily a mathematical baseline rather than a realistic operating condition. 
+
+
+## Cooling Flow Rate: Financial Impact
+The estimated flow rate coefficient was 0.001666.
+
+Each additional 1 L/min of cooling flow rate is associated with an estimated annual utility cost increase of approximately **$145,898 per server hall**, holding other predictors constant. 
+
+<br>
+
+### Liquid Cooling: Treatment Effect
+Direct-to-chip liquid cooling reduces predicted PUE overhead by approximately **0.08016**, holding the other predictors constant.
+
+This reduction corresponds to approximately $7.02 million in annual utility savings per server hall. 
+
+## Technical Diagnostics
+```{r}
+#| fig-width: 10
+#| fig-height: 5
+#| out-width: 100%
+# Create diagnostic plots for the regression model
+par(mfrow = c(2, 2))
+plot(base_model)
+```
+
+Overall, the diagnostic plots show no major violations of the regression assumptions, although minor deviations in normality and constant variance remain.
+
+## What Do the Diagnostics Tell Us?
+ 
+We evaluated the regression assumptions using four diagnostic plots.
+
+- **Linearity:** No major curved pattern.
+- **Normality:** Residuals approximately follow a normal distribution, with minor deviations in the tails.
+- **Constant Variance:** Fairly consistent spread, although a slight downward trend suggested possible minor heteroscedasticity.
+- **Influential Observations:** No obvious highly influential observations were identified.
+
+Overall, the diagnostic plots suggest that the regression model is reasonably appropriate for our dataset.
+
+
+## Independence of Errors
+**-Experimental protocol:** A 4-hour cool-down and reset period was used between test runs to stabilize server loads and thermal conditions.
+
+**-Why it matters:** This helps reduce the chance that one test run influences the next.
+
+**-Potential limitations:** Shared environmental conditions, repeated measurements within the same server hall, and workload changes could still create dependence. 
+
+**Conclusion:** The randomized assignments and cool-down protocol support independence, but cannot guarantee it. 
+
+```{r}
+library(broom)
+
+mod <- lm(pue_overhead ~ dev_ambient_temp +
+  data_volume_tb +
+  flow_rate +
+  liquid_active,
+  data = pue_data
+  )
+
+coefs <- broom::tidy(mod)
+
+beta_0 <- coef(mod)["(Intercept)"]
+
+beta_temp <- coefs %>%
+  filter(term == "dev_ambient_temp") %>%
+  pull(estimate)
+
+beta_vol <- coefs %>%
+  filter(term == "data_volume_tb") %>%
+  pull(estimate)
+
+beta_flow <- coefs %>%
+  filter(term == "flow_rate") %>%
+  pull(estimate)
+
+beta_liquid <- -0.02
+
+sigma_hat <- summary(mod)$sigma
+
+temp_vol <- pue_data %>%
+  summarize(
+    mean_temp = mean(dev_ambient_temp),
+    sd_temp = sd(dev_ambient_temp),
+    mean_vol = mean(data_volume_tb),
+    sd_vol = sd(data_volume_tb)
+  )
+
+# Choose sample sizes
+samp_size <- c(30, 45, 60, 75, 90)
+
+# Number of simulations
+n_iter <- 1000
+
+# Significance level
+alpha <- 0.05
+
+# Set random seed
+set.seed(100704)
+
+# Create table to store power results
+power_results <- tibble(N = samp_size, power = NA)
+
+# Run simulations for all sample sizes
+for (j in 1:length(samp_size)) {
+
+  # Choose sample size
+  N <- samp_size[j]
+
+  # Create table to store results
+  reject <- tibble(iteration = 1:n_iter, reject = NA)
+
+  # Run simulation 1000 times
+  for (i in 1:n_iter) {
+
+    # Randomly assign cooling type
+    liquid_active <- sample(c(0, 1), N, replace = TRUE)
+
+    # Randomly assign flow rate
+    flow_rate <- sample(c(10, 20, 30, 40), N, replace = TRUE)
+
+    # Generate temperature and data volume
+    dev_ambient_temp <- rnorm(N, mean = temp_vol$mean_temp,
+                              sd = temp_vol$sd_temp)
+
+    data_volume_tb <- rnorm(N, mean = temp_vol$mean_vol,
+                            sd = temp_vol$sd_vol)
+
+    # Generate random errors
+    errors <- rnorm(N, 0, sigma_hat)
+
+    # Calculate simulated PUE overhead
+    pue_overhead <- beta_0 +
+      liquid_active * beta_liquid +
+      flow_rate * beta_flow +
+      dev_ambient_temp * beta_temp +
+      data_volume_tb * beta_vol +
+      errors
+
+    # Fit regression model
+    mod_sim <- lm(
+      pue_overhead ~ liquid_active +
+        flow_rate +
+        dev_ambient_temp +
+        data_volume_tb
+    )
+
+    # Get the p-value for liquid cooling
+    p_value <- summary(mod_sim)$coefficients[
+      "liquid_active", "Pr(>|t|)"
+    ]
+
+    # Determine whether to reject the null hypothesis
+    reject[i, 2] <- p_value < alpha
+  }
+
+  # Store power for this sample size
+  power_results[j, 2] <- mean(reject$reject)
+}
+
+```
+
+## Power Simulation Results
+
+We simulated 1,000 experiments at each sample size to estimate the probability of detecting a true liquid cooling effect of -0.020.
+
+```{r}
+power_results %>%
+  mutate(power = paste0(round(power * 100, 1), "%"))
+```
+
+
+## Recommended Sample Size
+
+A sample size of 75 test windows achieved 95.5% statistical power, exceeding the required 95% threshold.
+
+Although 90 test windows achieved higher power, 75 is the smallest sample size that meets the requirement.
+
+**Recommendation:** We request approval to conduct the regional validation experiment using exactly 75 test windows.
+
+## Power Curve
+```{r}
+#| fig-width: 14
+#| fig-height: 8
+#| out-width: 100%
+#| fig-align: center
+
+ggplot(power_results, aes(x = N, y = power)) +
+  geom_line() +
+  geom_point() +
+  geom_hline(yintercept = 0.95, linetype = "dashed") +
+  labs(
+    title = "Power to Detect a -0.020 Liquid Cooling Effect",
+    x = "Sample Size",
+    y = "Statistical Power"
+  ) +
+  theme(text = element_text(size = 20))
+```
+
+Power increases with sample size, and 75 test windows is the smallest sample size to exceed the required 95% power threshold.
